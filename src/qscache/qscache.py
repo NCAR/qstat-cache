@@ -64,13 +64,14 @@ class altair_dict(collections.UserDict):
             elif key == "start_time" and "process_start" in kwargs:
                 start_time = datetime.strptime(value, "%c")
                 elapsed_secs = start_time.timestamp() - DT_NOW.timestamp()
+                days_until_start = (start_time.date() - DT_NOW.date()).days
 
                 if kwargs["process_start"] == "default":
                     if elapsed_secs <= 0:
                         dictionary[key] = altair_string("--")
-                    elif start_time.day == DT_NOW.day:
+                    elif days_until_start == 0:
                         dictionary[key] = altair_string(start_time.strftime("%H:%M"))
-                    elif (start_time.day - DT_NOW.day) < 7:
+                    elif days_until_start < 7:
                         tmp_str = start_time.strftime("%a%H")
                         dictionary[key] = altair_string(tmp_str[:2] + " " + tmp_str[3:])
                     elif start_time.year == DT_NOW.year:
@@ -82,9 +83,9 @@ class altair_dict(collections.UserDict):
                 else:
                     if elapsed_secs <= 0:
                         dictionary[key] = altair_string("--")
-                    elif start_time.day == DT_NOW.day:
+                    elif days_until_start == 0:
                         dictionary[key] = altair_string("Today " + start_time.strftime("%H:%M"))
-                    elif (start_time.day - DT_NOW.day) < 7:
+                    elif days_until_start < 7:
                         dictionary[key] = altair_string(start_time.strftime("%a %H:%M"))
                     elif start_time.year == DT_NOW.year:
                         dictionary[key] = altair_string(start_time.strftime("%a %b %d %H:%M"))
